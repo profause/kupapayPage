@@ -76,6 +76,48 @@
     });
   }
 
+  /* ---------- Legal page table of contents ---------- */
+  var tocLinks = document.querySelectorAll(".toc a[href^='#']");
+  var sections = document.querySelectorAll(".legal section[id]");
+
+  if (tocLinks.length && sections.length) {
+    var suppressUntil = 0;
+
+    var setActiveSection = function () {
+      var marker = 130;
+      var current = sections[0];
+
+      sections.forEach(function (section) {
+        if (section.getBoundingClientRect().top <= marker) current = section;
+      });
+
+      tocLinks.forEach(function (link) {
+        link.classList.toggle(
+          "is-active",
+          link.getAttribute("href") === "#" + current.id
+        );
+      });
+    };
+
+    setActiveSection();
+    window.addEventListener("scroll", setActiveSection, { passive: true });
+
+    tocLinks.forEach(function (link) {
+      link.addEventListener("click", function () {
+        tocLinks.forEach(function (other) {
+          other.classList.toggle("is-active", other === link);
+        });
+        suppressUntil = Date.now() + 900;
+      });
+    });
+
+    window.addEventListener("scrollend", function () {
+      if (Date.now() >= suppressUntil) setActiveSection();
+    });
+
+    window.addEventListener("load", setActiveSection);
+  }
+
   /* ---------- Footer year ---------- */
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
